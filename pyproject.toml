@@ -1,0 +1,49 @@
+[build-system]
+requires = ["flit_core >=3.2,<4"]
+build-backend = "flit_core.buildapi"
+
+[project]
+name = "frecuencia_fft"
+version = "0.0.1"
+description = "calcula frecuencia para .dxd proyecto apilador N\u00b01 CMP"
+authors = [
+  { name = "Luciano Galvez A." },
+]
+
+readme = "README.md"
+classifiers = [
+    "Programming Language :: Python :: 3",
+    
+]
+dependencies = [
+    "loguru",
+    "mkdocs",
+    "pip",
+    "python-dotenv",
+    "ruff",
+    "tqdm",
+    "typer",
+    "numpy",
+    "pandas",
+    "matplotlib",
+    "scipy",
+    "comtypes",
+    "dwdatareader",
+    "pyarrow",
+    "fastparquet"
+]
+requires-python = "~=3.11.0"
+
+
+[tool.ruff]
+line-length = 99
+src = ["frecuencia_fft"]
+include = ["pyproject.toml", "frecuencia_fft/**/*.py"]
+
+[tool.ruff.lint]
+extend-select = ["I"]  # Add import sorting
+
+[tool.ruff.lint.isort]
+known-first-party = ["frecuencia_fft"]
+force-sort-within-sections = true
+

@@ -1,0 +1,49 @@
+{
+    "E7": {
+    "LW440872": {
+            "directions": ["LW440872-X", "LW440872-Y", "LW440872-Z"],
+            "alpha": 0,
+            "beta": 0,
+            "gamma": 35,
+            "theta_x": 0,
+            "theta_y": 0,
+            "theta_z": 182
+        },
+    "LW440873": {
+            "directions": ["LW440873-X", "LW440873-Y", "LW440873-Z"],
+            "alpha": 90,
+            "beta": 0,
+            "gamma": 180,
+            "theta_x": 0,
+            "theta_y": 0,
+            "theta_z": 77
+        },
+    "LW441029": {
+            "directions": ["LW441029-X", "LW441029-Y", "LW441029-Z"],
+            "alpha": -90,
+            "beta": 0,
+            "gamma": 0,
+            "theta_x": 0,
+            "theta_y": 0,
+            "theta_z": 115
+        },
+    "LW441610": {
+            "directions": ["LW441610-X", "LW441610-Y", "LW441610-Z"],
+            "alpha": 90,
+            "beta": 0,
+            "gamma": 0,
+            "theta_x": 0,
+            "theta_y": 0,
+            "theta_z": 122
+        },
+    "LW440875": {
+            "directions": ["LW440875-X", "LW440875-Y", "LW440875-Z"],
+            "alpha": 180,
+            "beta": 0,
+            "gamma": 0,
+            "theta_x": 0,
+            "theta_y": 0,
+            "theta_z": 35
+        }
+    }
+}
