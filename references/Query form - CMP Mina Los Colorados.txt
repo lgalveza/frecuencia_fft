@@ -1,0 +1,169 @@
+query ($siteID: ID!) {
+    node(id: $siteID) {
+        ... on Site {
+            samples(first: 200) {
+                edges {
+                    node {
+                        location {
+                            name
+                            id
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+
+________
+
+{
+    "siteID": "U2l0ZToyNzY4"
+}
+
+_________
+
+{
+    "data": {
+        "node": {
+            "samples": {
+                "edges": [
+                    {
+                        "node": {
+                            "location": {
+                                "name": "IX_247B",
+                                "id": "TG9jYXRpb246MjE0NTU2"
+                            }
+                        }
+                    },
+                    {
+                        "node": {
+                            "location": {
+                                "name": "IX_247B",
+                                "id": "TG9jYXRpb246MjE0NTU2"
+                            }
+                        }
+                    },
+                    {
+                        "node": {
+                            "location": {
+                                "name": "IX_247B",
+                                "id": "TG9jYXRpb246MjE0NTU2"
+                            }
+                        }
+                    },
+                    {
+                        "node": {
+                            "location": {
+                                "name": "IX_247B",
+                                "id": "TG9jYXRpb246MjE0NTU2"
+                            }
+                        }
+                    },
+                    {
+                        "node": {
+                            "location": {
+                                "name": "IX_247B",
+                                "id": "TG9jYXRpb246MjE0NTU2"
+                            }
+                        }
+                    },
+                    {
+                        "node": {
+                            "location": {
+                                "name": "IX_2604",
+                                "id": "TG9jYXRpb246MjE0NTU1"
+                            }
+                        }
+                    },
+                    {
+                        "node": {
+                            "location": {
+                                "name": "IX_2604",
+                                "id": "TG9jYXRpb246MjE0NTU1"
+                            }
+                        }
+                    },
+                    {
+                        "node": {
+                            "location": {
+                                "name": "IX_2604",
+                                "id": "TG9jYXRpb246MjE0NTU1"
+                            }
+                        }
+                    },
+                    {
+                        "node": {
+                            "location": {
+                                "name": "IX_2604",
+                                "id": "TG9jYXRpb246MjE0NTU1"
+                            }
+                        }
+                    },
+                    {
+                        "node": {
+                            "location": {
+                                "name": "IX_2604",
+                                "id": "TG9jYXRpb246MjE0NTU1"
+                            }
+                        }
+                    },
+                    {
+                        "node": {
+                            "location": {
+                                "name": "IX_2614",
+                                "id": "TG9jYXRpb246MjE0NTY3"
+                            }
+                        }
+                    },
+                    {
+                        "node": {
+                            "location": {
+                                "name": "IX_2614",
+                                "id": "TG9jYXRpb246MjE0NTY3"
+                            }
+                        }
+                    },
+                    {
+                        "node": {
+                            "location": {
+                                "name": "IX_2614",
+                                "id": "TG9jYXRpb246MjE0NTY3"
+                            }
+                        }
+                    },
+                    {
+                        "node": {
+                            "location": {
+                                "name": "IX_2614",
+                                "id": "TG9jYXRpb246MjE0NTY3"
+                            }
+                        }
+                    },
+                    {
+                        "node": {
+                            "location": {
+                                "name": "IX_2614",
+                                "id": "TG9jYXRpb246MjE0NTY3"
+                            }
+                        }
+                    },
+                    {
+                        "node": {
+                            "location": {
+                                "name": "IX_2127",
+                                "id": "TG9jYXRpb246MjE0NTYy"
+                            }
+                        }
+                    },
+                    {
+                        "node": {
+                            "location": {
+                                "name": "IX_2127",
+                                "id": "TG9jYXRpb246MjE0NTYy"
+                            }
+                        }
+                    }
+
+.....
