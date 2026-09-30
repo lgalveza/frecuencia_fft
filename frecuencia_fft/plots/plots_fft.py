@@ -127,7 +127,6 @@ def plot_fft_peaks_df(freqs, fft_segments, peak_info, columns,
         plt.tight_layout()
         save_path = os.path.join(save_folder, f"{col}_FFT_peaks.png")
         plt.savefig(save_path, dpi=300)
-        print(f"[INFO] Saved figure: {save_path}")
 
         if show:
             plt.show()

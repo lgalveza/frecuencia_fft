@@ -1,13 +1,10 @@
 
-from pathlib import Path
 import pandas as pd
 import numpy as np
 from scipy.signal import welch, find_peaks,csd,spectrogram,get_window,coherence
 from scipy.fft import fft, fftfreq,rfftfreq,rfft
 from scipy.linalg import svd
-import matplotlib.pyplot as plt
-import matplotlib.gridspec as gridspec
-import openpyxl
+
 
 def compute_coherence(sig1, sig2, fs, window_len, overlap, max_freq=20):
     """
@@ -42,6 +39,26 @@ def compute_snr(Cxy):
     peaks, _ = find_peaks(snr, height=1.0)
     
     return snr, peaks
+
+def ffta_df(df: pd.DataFrame, Fs: float, columns: list = None) -> pd.DataFrame:
+    cols = columns if columns is not None else df.columns
+    y = df[cols].to_numpy()
+
+    if y.ndim == 1:
+        y = y[:, None]
+
+    N = len(y)
+    Y = np.fft.rfft(y, axis=0)
+    amp = np.abs(Y) / N
+    amp[1:-1] *= 2
+
+    f = np.fft.rfftfreq(N, d=1.0 / Fs)
+
+    result = pd.DataFrame(amp, index=f, columns=cols)
+    result.index.name = "frequency_Hz"
+
+    return result
+
 
 def pwelch_df(df, Fs, nperseg=None, window='hann', noverlap=None):
     """
