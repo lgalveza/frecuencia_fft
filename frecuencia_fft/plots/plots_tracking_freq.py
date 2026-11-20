@@ -5,6 +5,8 @@ import matplotlib.dates as mdates
 import matplotlib.pyplot as plt
 import numpy as np
 
+from frecuencia_fft.freq_track.freq_tracking import calculate_interval_deltas
+
 
 def parse_timestamps_to_datetimes(ts_list):
     """
