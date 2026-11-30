@@ -18,8 +18,9 @@ P_EXC_NORMAL = {lvl: 100 * stats.norm.sf(k) for lvl, k in LEVELS.items()}
 
 def sigma_limits(x, side="upper"):
     """
-    Estadísticos y límites de una serie.  ``side``: "upper" (solo μ+kσ, PGA/CAV) o "both"
-    (μ±kσ, frecuencias).  Columnas de exceso: % de valores observados fuera del límite.
+    Estadísticos y límites de una serie.  ``side``: "upper" (solo μ+kσ, PGA/CAV), "lower" (solo μ−kσ,
+    p. ej. tensión mínima) o "both" (μ±kσ, frecuencias).  Columnas de exceso: % de valores observados
+    fuera del límite.
     """
     x = np.asarray(x, float)
     x = x[np.isfinite(x)]
@@ -31,12 +32,15 @@ def sigma_limits(x, side="upper"):
     out.update({"media": mu, "sigma": sd, "cv_%": 100 * sd / mu if mu else np.nan,
                 "min": x.min(), "p50": np.median(x), "max": x.max(), "asimetria": stats.skew(x)})
     for lvl, k in LEVELS.items():
-        if side == "both":
+        if side in ("both", "lower"):
             out[f"{lvl}_inf"] = mu - k * sd
-        out[f"{lvl}_sup"] = mu + k * sd
+        if side in ("both", "upper"):
+            out[f"{lvl}_sup"] = mu + k * sd
     for lvl, k in LEVELS.items():
-        exc = x > mu + k * sd
-        if side == "both":
+        exc = np.zeros(n, bool)
+        if side in ("both", "upper"):
+            exc |= x > mu + k * sd
+        if side in ("both", "lower"):
             exc |= x < mu - k * sd
         out[f"exc_{lvl}_%"] = 100 * exc.mean()
     return out
@@ -57,8 +61,10 @@ def classify(df, value, lim, by=("band", "channel"), side="upper"):
     m = df[by + [value]].merge(lim[by + cols], on=by, how="left")
     level = np.full(len(m), "normal", dtype=object)
     for lvl in LEVELS:                       # de menor a mayor: el último que se cumple prevalece
-        exc = m[value].to_numpy() > m[f"{lvl}_sup"].to_numpy()
-        if side == "both":
+        exc = np.zeros(len(m), bool)
+        if side in ("both", "upper"):
+            exc |= m[value].to_numpy() > m[f"{lvl}_sup"].to_numpy()
+        if side in ("both", "lower"):
             exc |= m[value].to_numpy() < m[f"{lvl}_inf"].to_numpy()
         level[exc] = lvl
     level[~np.isfinite(m[value].to_numpy(float))] = "sin_dato"

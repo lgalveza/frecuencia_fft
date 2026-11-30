@@ -289,3 +289,62 @@ def pga_sin_filtro(force=False, verbose=True):
         if verbose and (k % 20 == 0 or k == len(todo)):
             print(f"  {k}/{len(todo)} {folder}")
     return _read(PGA_SF_CSV)
+
+
+# ── CAV de la señal completa (sin filtro de banda) ───────────────────────────
+CAV_SF_CSV = OUT_DIR / f"raw_cav_sin_filtro_{STATION}.csv"
+CAV_SF_WIN_CSV = OUT_DIR / f"raw_cav{CAV_WIN_S}s_sin_filtro_{STATION}.csv"
+
+
+def cav_sin_filtro(force=False, verbose=True):
+    """
+    CAV = Σ|a| / Fs de la señal cruda completa, sin filtro de banda, por medición y canal [g·s].
+
+    Devuelve ``(rec, win)``:
+
+    * ``rec``: CAV de la medición completa, con las columnas de diagnóstico ``offset`` (media de la señal [g])
+      y ``CAV_centrado`` (Σ|a − media| / Fs, el CAV si se quitara el offset);
+    * ``win``: CAV por ventana no traslapada de ``CAV_WIN_S`` s (``CAV_1min``), como en ``ensure_cache``.
+
+    Cachés propias (``CAV_SF_CSV`` y ``CAV_SF_WIN_CSV``), incrementales.
+    """
+    os.makedirs(OUT_DIR, exist_ok=True)
+    if not force and (_channels_changed(CAV_SF_CSV) or _channels_changed(CAV_SF_WIN_CSV)):
+        print("Los canales de la caché no coinciden con SENSOR_COLUMNS: se recalcula todo.")
+        force = True
+    if force:
+        for p in (CAV_SF_CSV, CAV_SF_WIN_CSV):
+            if os.path.exists(p):
+                os.remove(p)
+    done = set(_read(CAV_SF_CSV)["registro"]) if os.path.exists(CAV_SF_CSV) else set()
+    todo = [r for r in list_records() if r not in done]
+    if verbose:
+        print(f"CAV sin filtro · mediciones: {len(done) + len(todo)} | en caché: {len(done)} | por procesar: {len(todo)}")
+    n_win = int(CAV_WIN_S * FS)
+    for k, folder in enumerate(todo, 1):
+        try:
+            df = read_raw(folder)
+        except Exception as e:
+            print(f"  [{folder}] ERROR: {e}")
+            continue
+        t0, rows, win = folder_to_datetime(folder), [], []
+        for ch in SENSOR_COLUMNS:
+            x = df[ch].to_numpy(float)
+            x = x[~np.isnan(x)]
+            valid = len(x) > 0 and np.std(x) > DEAD_STD
+            a = np.abs(x)
+            rows.append({"timestamp": t0, "registro": folder, "channel": ch, "sensor": ch.rsplit("-", 1)[0],
+                         "axis": ch.rsplit("-", 1)[1], "duration_s": len(x) / FS, "valid": valid,
+                         "CAV": a.sum() / FS if valid else np.nan,
+                         "offset": x.mean() if valid else np.nan,
+                         "CAV_centrado": np.abs(x - x.mean()).sum() / FS if valid else np.nan})
+            if valid:
+                m = len(a) // n_win
+                cav_w = a[: m * n_win].reshape(m, n_win).sum(axis=1) / FS
+                win += [{"timestamp": t0, "registro": folder, "channel": ch, "ventana": i,
+                         "t_ini_s": i * CAV_WIN_S, "CAV_1min": c} for i, c in enumerate(cav_w)]
+        _append(rows, CAV_SF_CSV)
+        _append(win, CAV_SF_WIN_CSV)
+        if verbose and (k % 20 == 0 or k == len(todo)):
+            print(f"  {k}/{len(todo)} {folder}")
+    return _read(CAV_SF_CSV), _read(CAV_SF_WIN_CSV)

@@ -37,8 +37,9 @@ def _lines(a, row, side, orient="v"):
     draw = a.axvline if orient == "v" else a.axhline
     draw(row["media"], color=C_MED, ls="--", lw=1.3)
     for lvl in LEVELS:
-        draw(row[f"{lvl}_sup"], color=LEVEL_COLOR[lvl], lw=1.8)
-        if side == "both":
+        if side in ("both", "upper"):
+            draw(row[f"{lvl}_sup"], color=LEVEL_COLOR[lvl], lw=1.8)
+        if side in ("both", "lower"):
             draw(row[f"{lvl}_inf"], color=LEVEL_COLOR[lvl], lw=1.8)
 
 
@@ -167,5 +168,77 @@ def plot_occurrence_grid(curves, sensors, axes, title, min_occ, fname=None):
          Line2D([], [], color=C_MED, ls="--", lw=1, label=f"umbral {100 * min_occ:.0f} %"),
          Line2D([], [], color=C_MED, marker="o", ls="", label="frecuencia tipo")]
     fig.legend(handles=h, loc="lower center", ncol=3, frameon=False, bbox_to_anchor=(0.5, -0.03), fontsize=9)
+    _save(fig, fname)
+    return fig
+
+
+# ── Grilla por canal (strain gauges: un canal por sensor, sin ejes) ─────────────
+def _channel_grid(channels, ncols, title, sharex=False):
+    nrows = int(np.ceil(len(channels) / ncols))
+    fig, ax = plt.subplots(nrows, ncols, figsize=(4.0 * ncols, 2.6 * nrows), sharex=sharex,
+                           constrained_layout=True)
+    fig.suptitle(title, fontsize=13)
+    ax = np.atleast_2d(ax)
+    for a in ax.flat[len(channels):]:
+        a.set_visible(False)
+    return fig, ax
+
+
+def plot_hist_channels(df, value, lim, channels, title, xlabel, side="upper", ncols=4, bins=40, fname=None):
+    """Histograma por canal (columna ``channel``) con la media y los límites del lado ``side``."""
+    fig, ax = _channel_grid(channels, ncols, title)
+    lim = lim.set_index("channel")
+    for k, ch in enumerate(channels):
+        a = ax.flat[k]
+        _style(a)
+        a.set_title(ch, fontsize=10)
+        x = df.loc[df["channel"] == ch, value].dropna().to_numpy()
+        if len(x) < 2 or ch not in lim.index:
+            a.text(0.5, 0.5, "sin señal", ha="center", va="center", transform=a.transAxes, color=C_MUTED)
+            continue
+        row = lim.loc[ch]
+        lo = min(x.min(), row["critico_inf"]) if side in ("both", "lower") else x.min()
+        hi = max(x.max(), row["critico_sup"]) if side in ("both", "upper") else x.max()
+        a.hist(x, bins=np.linspace(lo, hi, bins), color=C_DATA, alpha=0.85, edgecolor="white", lw=0.4)
+        _lines(a, row, side, "v")
+        a.text(0.98, 0.95, f"n={len(x)}", ha="right", va="top", transform=a.transAxes, fontsize=8, color=C_MED)
+        if k >= len(channels) - ncols:
+            a.set_xlabel(xlabel, fontsize=9)
+        if k % ncols == 0:
+            a.set_ylabel("cantidad", fontsize=9)
+    _legend(fig, side)
+    _save(fig, fname)
+    return fig
+
+
+def plot_series_channels(df, series, channels, title, ylabel, ncols=4, s=8, alpha=0.8, fname=None):
+    """
+    Serie temporal por canal con la media y los límites.  ``series`` es una lista de
+    ``(value, lim, side, color)``: p. ej. σ_max con sus límites superiores y σ_min con los inferiores
+    en el mismo panel.
+    """
+    fig, ax = _channel_grid(channels, ncols, title, sharex=True)
+    for k, ch in enumerate(channels):
+        a = ax.flat[k]
+        _style(a)
+        a.set_title(ch, fontsize=10)
+        drawn = False
+        for value, lim, side, color in series:
+            li = lim.set_index("channel")
+            g = df.loc[df["channel"] == ch].dropna(subset=[value])
+            if len(g) < 2 or ch not in li.index:
+                continue
+            a.scatter(g["timestamp"], g[value], s=s, color=color or C_DATA, alpha=alpha, lw=0)
+            _lines(a, li.loc[ch], side, "h")
+            drawn = True
+        if not drawn:
+            a.text(0.5, 0.5, "sin señal", ha="center", va="center", transform=a.transAxes, color=C_MUTED)
+        a.xaxis.set_major_formatter(mdates.DateFormatter("%d-%b"))
+        if k % ncols == 0:
+            a.set_ylabel(ylabel, fontsize=9)
+    for a in ax.flat:
+        if a.get_visible():
+            plt.setp(a.get_xticklabels(), rotation=30, ha="right")
+    _legend(fig, "both")
     _save(fig, fname)
     return fig
